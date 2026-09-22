@@ -1,0 +1,27 @@
+name: Check for SHA-256 object IDs
+
+on:
+  push:
+  workflow_dispatch:
+
+# Minimise default GITHUB_TOKEN permissions.
+permissions: {}
+
+jobs:
+  # Checkout and inspect the latest commit to see if it is SHA-256.
+  inspect-commit:
+    name: Inspect latest commit
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Check latest commit uses SHA-256 format
+        run: |
+          git show
+          test "$(git rev-parse --verify HEAD | wc -c )" -eq 65
